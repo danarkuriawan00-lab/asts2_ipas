@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Asesmen SDN 1 Gondang</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@900&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-blue: #0284c7;
+            --secondary-blue: #93c5fd;
+            --accent-green: #10b981;
+            --bg-gray: #f3f4f6;
+        }
+
+        body {
+            background-color: var(--bg-gray);
+            font-family: 'Poppins', sans-serif;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 450px;
+            height: 100vh;
+            max-height: 850px;
+            background-color: #ffffff;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.1);
+            position: relative;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+        }
+
+        @media (min-width: 640px) {
+            .app-container {
+                height: 90vh;
+                border-radius: 24px;
+            }
+        }
+
+        .font-sahabat {
+            font-family: 'Montserrat', sans-serif;
+            letter-spacing: 0.1em;
+            background: linear-gradient(to bottom, #1e293b, #334155);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(1px 1px 0px rgba(255,255,255,0.3));
+        }
+
+        .btn-masuk {
+            background-color: var(--accent-green);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .btn-masuk:hover {
+            background-color: #059669;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+        }
+
+        .btn-nav {
+            background-color: var(--primary-blue);
+            border-radius: 12px;
+            color: white;
+            padding: 12px 24px;
+            font-weight: 600;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .option-item {
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            border: 2px solid #e5e7eb;
+            background-color: #f9fafb;
+        }
+
+        .selected-option {
+            background-color: #dbeafe !important;
+            border-color: #3b82f6 !important;
+            transform: translateX(8px);
+        }
+
+        #loading-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.9);
+            backdrop-filter: blur(4px);
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            color: white;
+        }
+
+        .input-field {
+            background-color: #ffffff;
+            color: #1e293b;
+            text-align: center;
+            font-weight: bold;
+            padding: 14px;
+            border-radius: 12px;
+            width: 100%;
+            border: 2px solid #cbd5e1;
+            outline: none;
+        }
+
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.5);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 200;
+            padding: 20px;
+        }
+        
+        .modal-content {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            max-width: 400px;
+            width: 100%;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container p-6" id="app">
+    <div id="loading-overlay">
+        <div class="animate-spin rounded-full h-14 w-14 border-4 border-blue-400 border-t-transparent mb-4"></div>
+        <p class="font-bold text-lg">Memproses Data...</p>
+    </div>
+
+    <!-- Login Screen -->
+    <div id="login-screen" class="flex flex-col items-center justify-center h-full">
+        <div class="mb-6">
+            <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEiUAgnz3M-C0b4aP4NCccOVpRTBjimetBgZhyphenhyphenkGcMIcG3YY7RhacnjOZFFonylLQGbQ0LQHR7n4cOk7XN8mDb9YmRrXgJi5q7yZCEEKpQ4CYuB9WaZLCNw35_qVPvcRTizOMvZXsYVqmAOSfxDv9bUmpB9z_-2G3ecR_C1CONgsQ5-5U5NA2B9rpU4zfJnZ/w200-h200/sdn%20gng%201.png" alt="Logo SDN 1 Gondang" class="w-28 h-28 object-contain">
+        </div>
+
+        <div class="text-center mb-8">
+            <h1 class="text-2xl font-bold text-gray-900 leading-tight uppercase">Selamat Datang</h1>
+            <h2 class="text-5xl font-black mb-2 font-sahabat uppercase">Sahabat</h2>
+            <p class="text-[10px] text-gray-600 font-medium tracking-widest uppercase text-center">
+                Sistem Asesmen Hasil Amanah Berprestasi Akurat & Terpercaya
+            </p>
+        </div>
+
+        <div class="w-full space-y-4">
+            <input type="text" id="name" placeholder="NAMA LENGKAP" class="input-field uppercase">
+            <input type="number" id="absen" placeholder="NOMOR ABSEN" class="input-field">
+            <button onclick="startExam()" class="w-full py-4 mt-2 rounded-xl btn-masuk text-white font-bold text-lg shadow-lg uppercase">
+                Mulai Ujian
+            </button>
+        </div>
+    </div>
+
+    <!-- Exam Screen -->
+    <div id="exam-screen" class="hidden flex flex-col h-full">
+        <div class="w-full bg-gray-200 rounded-full h-2 mb-6">
+            <div id="progress-bar" class="bg-blue-600 h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+
+        <div class="flex justify-between items-center mb-6">
+            <span class="bg-blue-600 text-white px-3 py-1 rounded-full text-[10px] font-bold uppercase">
+                Soal <span id="current-number">1</span> / <span id="total-questions">0</span>
+            </span>
+            <span id="timer" class="text-gray-700 font-mono font-bold text-sm">00:00</span>
+        </div>
+        
+        <div class="flex-grow">
+            <div class="bg-blue-50 rounded-2xl p-5 mb-6 border-l-4 border-blue-600">
+                <p id="question-text" class="text-base font-bold text-gray-800 leading-relaxed">Memuat...</p>
+            </div>
+            <div id="options-container" class="space-y-3"></div>
+        </div>
+
+        <div class="flex justify-between items-center mt-6 pb-4 gap-3">
+            <button onclick="prevQuestion()" id="prev-btn" class="btn-nav flex-1 opacity-50" disabled>KEMBALI</button>
+            <button onclick="handleNext()" class="btn-nav flex-1" id="next-btn">LANJUT</button>
+        </div>
+    </div>
+</div>
+
+<div id="confirm-modal" class="modal-overlay">
+    <div class="modal-content">
+        <h3 class="text-xl font-bold mb-2">Selesai?</h3>
+        <p class="text-sm text-gray-600 mb-6">Pastikan semua jawaban sudah terisi.</p>
+        <div class="flex gap-3">
+            <button onclick="hideConfirm()" class="flex-1 py-3 border border-gray-300 rounded-xl font-bold text-gray-500">BATAL</button>
+            <button onclick="finishExam()" class="flex-1 py-3 bg-green-500 text-white rounded-xl font-bold">KIRIM</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const scriptURL = 'https://script.google.com/macros/s/AKfycbz1sq6Ks2rC3lIdcA3i9TRLPebUdny0st73zmcZXI7HVVSZ63hxJWsz3_rVOH3L0gdO/exec'; 
+
+    const questions = [
+        { 
+    id: 1, 
+    text: "Gambaran seluruh atau sebagian permukaan bumi pada bidang datar dengan skala tertentu disebut ....", 
+    options: [{id:'A', text:'Globe'}, {id:'B', text:'Peta'}, {id:'C', text:'Denah'}, {id:'D', text:'Atlas'}], 
+    correct: 'B' 
+  },
+  { 
+    id: 2, 
+    text: "Komponen peta yang digunakan untuk mengetahui perbandingan jarak pada peta dengan jarak sebenarnya adalah ....", 
+    options: [{id:'A', text:'Legenda'}, {id:'B', text:'Simbol'}, {id:'C', text:'Skala'}, {id:'D', text:'Orientasi'}], 
+    correct: 'C' 
+  },
+  { 
+    id: 3, 
+    text: "Secara geografis, Indonesia terletak di antara dua benua, yaitu ....", 
+    options: [{id:'A', text:'Asia dan Australia'}, {id:'B', text:'Asia dan Eropa'}, {id:'C', text:'Afrika dan Asia'}, {id:'D', text:'Australia dan Amerika'}], 
+    correct: 'A' 
+  },
+  { 
+    id: 4, 
+    text: "Indonesia terletak di antara dua samudra besar, yaitu Samudra ....", 
+    options: [{id:'A', text:'Atlantik dan Pasifik'}, {id:'B', text:'Hindia dan Pasifik'}, {id:'C', text:'Hindia dan Atlantik'}, {id:'D', text:'Arktik dan Hindia'}], 
+    correct: 'B' 
+  },
+  { 
+    id: 5, 
+    text: "Indonesia disebut negara kepulauan karena ....", 
+    options: [{id:'A', text:'Memiliki banyak gunung'}, {id:'B', text:'Memiliki ribuan pulau'}, {id:'C', text:'Tanahnya sangat subur'}, {id:'D', text:'Penduduknya sangat banyak'}], 
+    correct: 'B' 
+  },
+  { 
+    id: 6, 
+    text: "Julukan 'Zamrud Khatulistiwa' bagi Indonesia menggambarkan ....", 
+    options: [{id:'A', text:'Kekayaan tambang emas'}, {id:'B', text:'Keindahan alam hijau yang dilalui garis ekuator'}, {id:'C', text:'Banyaknya lautan biru'}, {id:'D', text:'Luasnya padang pasir'}], 
+    correct: 'B' 
+  },
+  { 
+    id: 7, 
+    text: "Garis khayal yang membelah bumi menjadi dua bagian (utara dan selatan) disebut garis ....", 
+    options: [{id:'A', text:'Bujur'}, {id:'B', text:'Lintang'}, {id:'C', text:'Khatulistiwa'}, {id:'D', text:'Diagonal'}], 
+    correct: 'C' 
+  },
+  { 
+    id: 8, 
+    text: "Indonesia berada di pertemuan 3 lempeng tektonik besar, yaitu ....", 
+    options: [{id:'A', text:'Eurasia, Indo-Australia, dan Pasifik'}, {id:'B', text:'Afrika, Eurasia, dan Antartika'}, {id:'C', text:'Pasifik, Nazca, dan Amerika'}, {id:'D', text:'Eurasia, Afrika, dan India'}], 
+    correct: 'A' 
+  },
+  { 
+    id: 9, 
+    text: "Dampak positif dari letak Indonesia di pertemuan lempeng tektonik adalah ....", 
+    options: [{id:'A', text:'Sering terjadi gempa'}, {id:'B', text:'Banyak gunung api yang menyuburkan tanah'}, {id:'C', text:'Daratan semakin luas'}, {id:'D', text:'Suhu udara sangat panas'}], 
+    correct: 'B' 
+  },
+  { 
+    id: 10, 
+    text: "Keterangan simbol-simbol yang ada pada peta dapat dilihat pada bagian ....", 
+    options: [{id:'A', text:'Judul'}, {id:'B', text:'Garis tepi'}, {id:'C', text:'Legenda'}, {id:'D', text:'Insert'}], 
+    correct: 'C' 
+  },
+
+  // --- MARITIM & AGRARIS (11-20) ---
+  { 
+    id: 11, 
+    text: "Indonesia disebut negara maritim karena ....", 
+    options: [{id:'A', text:'Sebagian besar wilayahnya berupa lautan'}, {id:'B', text:'Memiliki banyak sawah'}, {id:'C', text:'Tanahnya sangat luas'}, {id:'D', text:'Dikelilingi padang rumput'}], 
+    correct: 'A' 
+  },
+  { 
+    id: 12, 
+    text: "Sebutan bagi negara yang sebagian besar penduduknya bekerja sebagai petani adalah negara ....", 
+    options: [{id:'A', text:'Maritim'}, {id:'B', text:'Agraris'}, {id:'C', text:'Industri'}, {id:'D', text:'Kepulauan'}], 
+    correct: 'B' 
+  },
+  { 
+    id: 13, 
+    text: "Contoh kegiatan ekonomi di negara maritim adalah ....", 
+    options: [{id:'A', text:'Budidaya padi'}, {id:'B', text:'Pertambangan emas'}, {id:'C', text:'Nelayan dan budidaya rumput laut'}, {id:'D', text:'Perkebunan teh'}], 
+    correct: 'C' 
+  },
+  { 
+    id: 14, 
+    text: "Hasil utama dari kegiatan ekonomi di negara agraris adalah ....", 
+    options: [{id:'A', text:'Ikan dan garam'}, {id:'B', text:'Padi, jagung, dan sayuran'}, {id:'C', text:'Minyak bumi'}, {id:'D', text:'Kapal laut'}], 
+    correct: 'B' 
+  },
+  { 
+    id: 15, 
+    text: "Budaya gotong royong dalam mengelola pengairan sawah di Bali disebut ....", 
+    options: [{id:'A', text:'Sekaten'}, {id:'B', text:'Subak'}, {id:'C', text:'Ngaben'}, {id:'D', text:'Nyepi'}], 
+    correct: 'B' 
+  },
+  { 
+    id: 16, 
+    text: "Salah satu tradisi budaya masyarakat maritim di Indonesia adalah ....", 
+    options: [{id:'A', text:'Sedekah laut'}, {id:'B', text:'Panen raya padi'}, {id:'C', text:'Pawai obor'}, {id:'D', text:'Lompat batu'}], 
+    correct: 'A' 
+  },
+  { 
+    id: 17, 
+    text: "Lahan miring di pegunungan dibuat bertingkat-tingkat untuk pertanian agar tidak erosi, disebut ....", 
+    options: [{id:'A', text:'Irigasi'}, {id:'B', text:'Terasering'}, {id:'C', text:'Reboisasi'}, {id:'D', text:'Drainase'}], 
+    correct: 'B' 
+  },
+  { 
+    id: 18, 
+    text: "Mengapa Indonesia memiliki potensi agraris yang besar?", 
+    options: [{id:'A', text:'Karena sering turun salju'}, {id:'B', text:'Tanahnya subur akibat abu vulkanik gunung api'}, {id:'C', text:'Banyaknya pabrik pupuk'}, {id:'D', text:'Wilayah lautnya luas'}], 
+    correct: 'B' 
+  },
+  { 
+    id: 19, 
+    text: "Nenek moyang bangsa Indonesia dikenal sebagai pelaut yang tangguh. Hal ini mencerminkan budaya negara ....", 
+    options: [{id:'A', text:'Agraris'}, {id:'B', text:'Maritim'}, {id:'C', text:'Pegunungan'}, {id:'D', text:'Benua'}], 
+    correct: 'B' 
+  },
+  { 
+    id: 20, 
+    text: "Fasilitas utama yang mendukung Indonesia sebagai negara maritim dalam hal transportasi adalah ....", 
+    options: [{id:'A', text:'Stasiun'}, {id:'B', text:'Bandara'}, {id:'C', text:'Pelabuhan'}, {id:'D', text:'Terminal'}], 
+    correct: 'C' 
+  },
+
+  // --- KEGIATAN EKONOMI & KEBUTUHAN (21-35) ---
+  { 
+    id: 21, 
+    text: "Kegiatan manusia untuk memenuhi kebutuhan hidupnya disebut ....", 
+    options: [{id:'A', text:'Kegiatan sosial'}, {id:'B', text:'Kegiatan ekonomi'}, {id:'C', text:'Kegiatan politik'}, {id:'D', text:'Kegiatan budaya'}], 
+    correct: 'B' 
+  },
+  { 
+    id: 22, 
+    text: "Kegiatan mengolah bahan mentah menjadi barang jadi atau setengah jadi disebut ....", 
+    options: [{id:'A', text:'Konsumsi'}, {id:'B', text:'Distribusi'}, {id:'C', text:'Produksi'}, {id:'D', text:'Investasi'}], 
+    correct: 'C' 
+  },
+  { 
+    id: 23, 
+    text: "Pihak yang menyalurkan barang dari produsen ke konsumen disebut ....", 
+    options: [{id:'A', text:'Produsen'}, {id:'B', text:'Distributor'}, {id:'C', text:'Konsumen'}, {id:'D', text:'Kasir'}], 
+    correct: 'B' 
+  },
+  { 
+    id: 24, 
+    text: "Ibu membeli beras di pasar untuk dimasak di rumah. Kegiatan yang dilakukan ibu disebut ....", 
+    options: [{id:'A', text:'Produksi'}, {id:'B', text:'Distribusi'}, {id:'C', text:'Konsumsi'}, {id:'D', text:'Pemasaran'}], 
+    correct: 'C' 
+  },
+  { 
+    id: 25, 
+    text: "Kebutuhan pokok yang harus dipenuhi untuk bertahan hidup disebut kebutuhan ....", 
+    options: [{id:'A', text:'Sekunder'}, {id:'B', text:'Tersier'}, {id:'C', text:'Primer'}, {id:'D', text:'Tambahan'}], 
+    correct: 'C' 
+  },
+  { 
+    id: 26, 
+    text: "Contoh kebutuhan primer manusia adalah ....", 
+    options: [{id:'A', text:'Mobil dan motor'}, {id:'B', text:'Pangan, sandang, dan papan'}, {id:'C', text:'Smartphone'}, {id:'D', text:'Rekreasi'}], 
+    correct: 'B' 
+  },
+  { 
+    id: 27, 
+    text: "Kebutuhan akan barang mewah seperti perhiasan emas termasuk kebutuhan ....", 
+    options: [{id:'A', text:'Sekunder'}, {id:'B', text:'Tersier'}, {id:'C', text:'Primer'}, {id:'D', text:'Mutlak'}], 
+    correct: 'B' 
+  },
+  { 
+    id: 28, 
+    text: "Sepatu dan tas sekolah termasuk kebutuhan ....", 
+    options: [{id:'A', text:'Primer'}, {id:'B', text:'Sekunder'}, {id:'C', text:'Tersier'}, {id:'D', text:'Hiburan'}], 
+    correct: 'B' 
+  },
+  { 
+    id: 29, 
+    text: "Proses perjalanan barang dari pabrik hingga sampai ke tangan pembeli disebut rantai ....", 
+    options: [{id:'A', text:'Makanan'}, {id:'B', text:'Ekonomi'}, {id:'C', text:'Produksi'}, {id:'D', text:'Distribusi'}], 
+    correct: 'D' 
+  },
+  { 
+    id: 30, 
+    text: "Pelaku ekonomi yang melakukan kegiatan konsumsi barang dan jasa disebut ....", 
+    options: [{id:'A', text:'Konsumen'}, {id:'B', text:'Produsen'}, {id:'C', text:'Pedagang'}, {id:'D', text:'Agen'}], 
+    correct: 'A' 
+  },
+  { 
+    id: 31, 
+    text: "Kegiatan ekonomi di daerah pantai umumnya adalah ....", 
+    options: [{id:'A', text:'Menanam teh'}, {id:'B', text:'Menjadi nelayan'}, {id:'C', text:'Bertani jagung'}, {id:'D', text:'Beternak sapi'}], 
+    correct: 'B' 
+  },
+  { 
+    id: 32, 
+    text: "Sumber daya alam yang dihasilkan dari wilayah pegunungan dan mendukung ekonomi adalah ....", 
+    options: [{id:'A', text:'Ikan tongkol'}, {id:'B', text:'Sayuran dan teh'}, {id:'C', text:'Garam'}, {id:'D', text:'Rumput laut'}], 
+    correct: 'B' 
+  },
+  { 
+    id: 33, 
+    text: "Masyarakat perkotaan cenderung melakukan kegiatan ekonomi di bidang ....", 
+    options: [{id:'A', text:'Pertambangan'}, {id:'B', text:'Jasa dan industri'}, {id:'C', text:'Pertanian padi'}, {id:'D', text:'Perikanan'}], 
+    correct: 'B' 
+  },
+  { 
+    id: 34, 
+    text: "Faktor pendukung utama kegiatan ekonomi di Indonesia adalah ....", 
+    options: [{id:'A', text:'Tanah yang tandus'}, {id:'B', text:'Kekayaan sumber daya alam'}, {id:'C', text:'Jumlah gunung es'}, {id:'D', text:'Sering terjadi badai'}], 
+    correct: 'B' 
+  },
+  { 
+    id: 35, 
+    text: "Manfaat adanya kegiatan distribusi adalah ....", 
+    options: [{id:'A', text:'Barang menumpuk di pabrik'}, {id:'B', text:'Konsumen sulit mencari barang'}, {id:'C', text:'Barang sampai ke konsumen secara merata'}, {id:'D', text:'Harga barang menjadi sangat murah'}], 
+    correct: 'C' 
+  },
+
+  // --- PELAKU EKONOMI BIJAK & MASALAH EKONOMI (36-50) ---
+  { 
+    id: 36, 
+    text: "Menjadi pelaku ekonomi yang bijak artinya ....", 
+    options: [{id:'A', text:'Membeli semua barang yang diinginkan'}, {id:'B', text:'Mendahulukan kebutuhan daripada keinginan'}, {id:'C', text:'Selalu membeli barang mewah'}, {id:'D', text:'Tidak mau berbelanja sama sekali'}], 
+    correct: 'B' 
+  },
+  { 
+    id: 37, 
+    text: "Sikap yang harus dihindari oleh seorang konsumen adalah ....", 
+    options: [{id:'A', text:'Hemat'}, {id:'B', text:'Boros/Konsumtif'}, {id:'C', text:'Teliti'}, {id:'D', text:'Jujur'}], 
+    correct: 'B' 
+  },
+  { 
+    id: 38, 
+    text: "Masalah ekonomi timbul karena kebutuhan manusia yang tidak terbatas, sedangkan ....", 
+    options: [{id:'A', text:'Uang selalu banyak'}, {id:'B', text:'Alat pemuas kebutuhan/sumber daya terbatas'}, {id:'C', text:'Banyak barang di pasar'}, {id:'D', text:'Toko selalu buka'}], 
+    correct: 'B' 
+  },
+  { 
+    id: 39, 
+    text: "Kelangkaan sumber daya alam akan mengakibatkan ....", 
+    options: [{id:'A', text:'Harga barang turun'}, {id:'B', text:'Harga barang naik'}, {id:'C', text:'Barang semakin banyak'}, {id:'D', text:'Tidak ada pembeli'}], 
+    correct: 'B' 
+  },
+  { 
+    id: 40, 
+    text: "Contoh tindakan produsen yang bijak terhadap lingkungan adalah ....", 
+    options: [{id:'A', text:'Membuang limbah ke sungai'}, {id:'B', text:'Menggunakan bahan baku ramah lingkungan'}, {id:'C', text:'Menebang hutan sembarangan'}, {id:'D', text:'Menggunakan plastik berlebihan'}], 
+    correct: 'B' 
+  },
+  { 
+    id: 41, 
+    text: "Alat tukar yang sah dalam kegiatan ekonomi di Indonesia adalah ....", 
+    options: [{id:'A', text:'Emas'}, {id:'B', text:'Barter'}, {id:'C', text:'Uang Rupiah'}, {id:'D', text:'Surat kabar'}], 
+    correct: 'C' 
+  },
+  { 
+    id: 42, 
+    text: "Menabung di bank merupakan perilaku ekonomi yang bertujuan untuk ....", 
+    options: [{id:'A', text:'Memamerkan uang'}, {id:'B', text:'Persediaan di masa depan'}, {id:'C', text:'Menghabiskan uang'}, {id:'D', text:'Membeli mainan mahal'}], 
+    correct: 'B' 
+  },
+  { 
+    id: 43, 
+    text: "Salah satu masalah yang timbul dalam distribusi barang adalah ....", 
+    options: [{id:'A', text:'Jalan raya yang bagus'}, {id:'B', text:'Cuaca buruk yang menghambat pengiriman'}, {id:'C', text:'Banyaknya pembeli'}, {id:'D', text:'Barang yang berkualitas'}], 
+    correct: 'B' 
+  },
+  { 
+    id: 44, 
+    text: "Tujuan utama manusia melakukan kegiatan ekonomi adalah ....", 
+    options: [{id:'A', text:'Mencari musuh'}, {id:'B', text:'Memenuhi kebutuhan hidup'}, {id:'C', text:'Bermain-main'}, {id:'D', text:'Membuang waktu'}], 
+    correct: 'B' 
+  },
+  { 
+    id: 45, 
+    text: "Hubungan antara kondisi geografis dan kegiatan ekonomi yang benar adalah ....", 
+    options: [{id:'A', text:'Orang gunung mencari ikan di laut setiap hari'}, {id:'B', text:'Masyarakat dataran rendah bertani padi'}, {id:'C', text:'Nelayan menanam teh di pantai'}, {id:'D', text:'Petani garam bekerja di hutan'}], 
+    correct: 'B' 
+  },
+  { 
+    id: 46, 
+    text: "Faktor pendukung ekonomi di bidang jasa pariwisata Indonesia adalah ....", 
+    options: [{id:'A', text:'Keindahan alam dan budaya'}, {id:'B', text:'Kurangnya fasilitas jalan'}, {id:'C', text:'Mahalnya tiket masuk'}, {id:'D', text:'Sikap warga yang tertutup'}], 
+    correct: 'A' 
+  },
+  { 
+    id: 47, 
+    text: "Dampak pencemaran laut terhadap negara maritim adalah ....", 
+    options: [{id:'A', text:'Ikan semakin sehat'}, {id:'B', text:'Pendapatan nelayan menurun'}, {id:'C', text:'Wisatawan bertambah'}, {id:'D', text:'Air laut menjadi tawar'}], 
+    correct: 'B' 
+  },
+  { 
+    id: 48, 
+    text: "Skala prioritas dibuat agar kita bisa ....", 
+    options: [{id:'A', text:'Membeli barang yang paling mahal'}, {id:'B', text:'Memilih kebutuhan yang paling penting dahulu'}, {id:'C', text:'Berbelanja setiap hari'}, {id:'D', text:'Mengabaikan kebutuhan primer'}], 
+    correct: 'B' 
+  },
+  { 
+    id: 49, 
+    text: "Pemerintah berperan dalam ekonomi sebagai ....", 
+    options: [{id:'A', text:'Pengatur dan pengawas'}, {id:'B', text:'Pembeli saja'}, {id:'C', text:'Penghambat dagang'}, {id:'D', text:'Penonton'}], 
+    correct: 'A' 
+  },
+  { 
+    id: 50, 
+    text: "Indonesia yang subur dan luas wilayah lautnya menuntut masyarakat untuk ....", 
+    options: [{id:'A', text:'Bergantung pada negara lain'}, {id:'B', text:'Mengelola sumber daya alam secara bijak'}, {id:'C', text:'Menghabiskan semua hasil alam'}, {id:'D', text:'Menjual semua lahan ke asing'}], 
+    correct: 'B' 
+  }
+    ];
+
+    let currentQuestionIndex = 0;
+    let userAnswers = {};
+    let userData = { name: '', absen: '' };
+    let startTime;
+    let timerInterval;
+
+    function startExam() {
+        userData.name = document.getElementById('name').value.trim();
+        userData.absen = document.getElementById('absen').value.trim();
+
+        if (!userData.name || !userData.absen) {
+            alert("Isi Nama dan Absen!");
+            return;
+        }
+
+        document.getElementById('login-screen').classList.add('hidden');
+        document.getElementById('exam-screen').classList.remove('hidden');
+        document.getElementById('total-questions').innerText = questions.length;
+        
+        startTime = new Date();
+        timerInterval = setInterval(updateTimer, 1000);
+        renderQuestion();
+    }
+
+    function updateTimer() {
+        const diff = Math.floor((new Date() - startTime) / 1000);
+        const m = Math.floor(diff / 60).toString().padStart(2, '0');
+        const s = (diff % 60).toString().padStart(2, '0');
+        document.getElementById('timer').innerText = `${m}:${s}`;
+    }
+
+    function renderQuestion() {
+        const q = questions[currentQuestionIndex];
+        document.getElementById('current-number').innerText = currentQuestionIndex + 1;
+        document.getElementById('question-text').innerText = q.text;
+        document.getElementById('progress-bar').style.width = `${((currentQuestionIndex + 1) / questions.length) * 100}%`;
+
+        const container = document.getElementById('options-container');
+        container.innerHTML = '';
+        q.options.forEach(opt => {
+            const isSelected = userAnswers[currentQuestionIndex] === opt.id;
+            const div = document.createElement('div');
+            div.className = `option-item p-4 rounded-xl font-medium flex items-center shadow-sm ${isSelected ? 'selected-option' : ''}`;
+            div.innerHTML = `
+                <div class="w-7 h-7 rounded-full flex items-center justify-center mr-3 text-xs font-bold ${isSelected ? 'bg-blue-600 text-white' : 'bg-gray-200 text-gray-600'}">
+                    ${opt.id}
+                </div>
+                <span class="text-sm">${opt.text}</span>
+            `;
+            div.onclick = () => { 
+                userAnswers[currentQuestionIndex] = opt.id; 
+                renderQuestion(); 
+            };
+            container.appendChild(div);
+        });
+
+        document.getElementById('prev-btn').disabled = currentQuestionIndex === 0;
+        document.getElementById('prev-btn').style.opacity = currentQuestionIndex === 0 ? '0.5' : '1';
+        document.getElementById('next-btn').innerText = currentQuestionIndex === questions.length - 1 ? "SELESAI" : "LANJUT";
+    }
+
+    function handleNext() {
+        if (currentQuestionIndex < questions.length - 1) {
+            currentQuestionIndex++;
+            renderQuestion();
+        } else {
+            document.getElementById('confirm-modal').style.display = 'flex';
+        }
+    }
+
+    function prevQuestion() {
+        if (currentQuestionIndex > 0) {
+            currentQuestionIndex--;
+            renderQuestion();
+        }
+    }
+
+    function hideConfirm() { 
+        document.getElementById('confirm-modal').style.display = 'none'; 
+    }
+
+    async function finishExam() {
+        hideConfirm();
+        clearInterval(timerInterval);
+        document.getElementById('loading-overlay').style.display = 'flex';
+
+        let correct = 0;
+        questions.forEach((q, i) => { if (userAnswers[i] === q.correct) correct++; });
+        const score = Math.round((correct / questions.length) * 100);
+
+        const payload = new URLSearchParams();
+        payload.append('timestamp', new Date().toLocaleString());
+        payload.append('nama', userData.name);
+        payload.append('absen', userData.absen);
+        payload.append('skor', score);
+        payload.append('durasi', document.getElementById('timer').innerText);
+
+        try {
+            await fetch(scriptURL, { method: 'POST', mode: 'no-cors', body: payload });
+            showResult(score, correct);
+        } catch (e) {
+            showResult(score, correct);
+        } finally {
+            document.getElementById('loading-overlay').style.display = 'none';
+        }
+    }
+
+    function showResult(score, correct) {
+        document.getElementById('exam-screen').innerHTML = `
+            <div class="flex flex-col items-center justify-center text-center h-full py-6">
+                <div class="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mb-4">
+                    <svg class="w-8 h-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
+                </div>
+                <h1 class="text-xl font-black mb-1">UJIAN SELESAI</h1>
+                <p class="text-xs text-gray-500 mb-6">${userData.name} - Absen ${userData.absen}</p>
+                
+                <div class="text-6xl font-black text-blue-600 mb-6">${score}</div>
+
+                <div class="grid grid-cols-2 gap-3 w-full mb-6">
+                    <div class="bg-gray-50 p-3 rounded-xl border border-gray-100">
+                        <div class="text-[10px] text-gray-400">Benar</div>
+                        <div class="text-lg font-bold text-green-600">${correct}</div>
+                    </div>
+                    <div class="bg-gray-50 p-3 rounded-xl border border-gray-100">
+                        <div class="text-[10px] text-gray-400">Salah</div>
+                        <div class="text-lg font-bold text-red-500">${questions.length - correct}</div>
+                    </div>
+                </div>
+
+                <button onclick="location.reload()" class="btn-nav w-full py-3 uppercase">Kembali</button>
+            </div>
+        `;
+    }
+</script>
+</body>
+</html>
